@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaShare - Comparte tu ubicación y contenido</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login/Register Section -->
+    <div id="auth-section" class="section active">
+        <div class="auth-container">
+            <h1>MediaShare</h1>
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showTab('login')">Iniciar Sesión</button>
+                <button class="tab-btn" onclick="showTab('register')">Registrarse</button>
+            </div>
+            
+            <form id="login-form" class="auth-form active">
+                <input type="email" id="login-email" placeholder="Email" required pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}">
+                <input type="password" id="login-password" placeholder="Contraseña" required minlength="6" pattern=".{6,}">
+                <label class="terms-checkbox">
+                    <input type="checkbox" id="login-terms" required>
+                    <span class="checkmark"></span>
+                    <span class="terms-text">Acepto los <a href="#" class="open-terms-link">Términos y Condiciones</a></span>
+                </label>
+                <button type="submit" class="btn-primary">Entrar</button>
+            </form>
+            
+            <form id="register-form" class="auth-form">
+                <input type="text" id="register-name" placeholder="Nombre" required pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{2,50}" title="Solo letras y espacios, mínimo 2 caracteres">
+                <input type="email" id="register-email" placeholder="Email" required>
+                <input type="password" id="register-password" placeholder="Contraseña" required minlength="6" title="Mínimo 6 caracteres con letras y números">
+                <input type="password" id="register-confirm-password" placeholder="Confirmar contraseña" required minlength="6">
+                <label class="terms-checkbox">
+                    <input type="checkbox" id="accept-terms" required>
+                    <span class="checkmark"></span>
+                    <span class="terms-text">Acepto los <a href="#" id="open-terms">Términos y Condiciones</a> y la <a href="#" id="open-privacy">Política de Privacidad</a></span>
+                </label>
+                <button type="submit" class="btn-primary">Registrarse</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="app-section" class="section">
+        <nav class="navbar">
+            <h2>MediaShare</h2>
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="showView('map')">🗺️ Mapa</button>
+                <button class="nav-btn" onclick="showView('upload')">📤 Subir</button>
+                <button class="nav-btn" onclick="showView('media')">📁 Mis Archivos</button>
+                <button class="nav-btn logout" onclick="logout()">🚪 Salir</button>
+            </div>
+        </nav>
+
+        <!-- Map View -->
+        <div id="map-view" class="view active">
+            <div id="map"></div>
+            <div class="location-info">
+                <p>📍 <span id="location-text">Obteniendo tu ubicación...</span></p>
+                <button onclick="updateLocation()" class="btn-small">Actualizar Ubicación</button>
+            </div>
+        </div>
+
+        <!-- Upload View -->
+        <div id="upload-view" class="view">
+            <div class="upload-container">
+                <h2>Subir Contenido</h2>
+                <form id="upload-form">
+                    <input type="text" id="media-title" placeholder="Título" required>
+                    <textarea id="media-description" placeholder="Descripción (opcional)"></textarea>
+                    
+                    <div class="file-upload">
+                        <label for="media-file" class="file-label">
+                            📎 Seleccionar archivo
+                        </label>
+                        <input type="file" id="media-file" accept="image/*,video/*,audio/*" required>
+                        <p class="file-name" id="file-name">Ningún archivo seleccionado</p>
+                    </div>
+                    
+                    <div class="upload-options">
+                        <label>
+                            <input type="checkbox" id="share-location" checked>
+                            Incluir mi ubicación
+                        </label>
+                    </div>
+
+                    <div class="recorder-section">
+                        <div class="recorder-header">
+                            <span>🎤 O graba un audio directamente</span>
+                        </div>
+                        <div class="recorder-controls">
+                            <button type="button" id="btn-record" class="btn-record" title="Grabar audio">🎙️ Grabar</button>
+                            <button type="button" id="btn-stop-record" class="btn-stop-record" style="display:none;">⏹️ Detener</button>
+                        </div>
+                        <div id="recording-status" class="recording-status"></div>
+                        <div id="recording-preview" class="recording-preview" style="display:none;">
+                            <audio id="recorded-audio" controls></audio>
+                            <button type="button" id="btn-use-recording" class="btn-use-recording">✓ Usar este audio</button>
+                            <button type="button" id="btn-discard-recording" class="btn-discard-recording">✗ Descartar</button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Subir</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Media View -->
+        <div id="media-view" class="view">
+            <h2>Mis Archivos</h2>
+            <div id="media-grid" class="media-grid"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Terms Modal -->
+    <div id="terms-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Términos y Condiciones</h2>
+                <button class="modal-close" id="close-terms">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>1. Aceptación de los Términos</h3>
+                <p>Al registrarse y utilizar MediaShare ("la plataforma"), usted acepta estar sujeto a los siguientes términos y condiciones de uso. Si no está de acuerdo con estos términos, no utilice la plataforma.</p>
+
+                <h3>2. Contenido del Usuario</h3>
+                <p>El usuario es responsable del contenido que suba a la plataforma, incluyendo pero no limitado a: fotos, videos, archivos de audio y demás material multimedia ("el contenido").</p>
+                <p>El usuario declara y garantiza que es el propietario legítimo del contenido que sube o que tiene los derechos y permisos necesarios para compartirlo.</p>
+
+                <h3>3. Licencia de Uso del Contenido</h3>
+                <p>Al subir contenido a la plataforma, el usuario otorga a MediaShare y a sus administradores una <strong>licencia mundial, no exclusiva, libre de regalías y transferible</strong> para usar, reproducir, modificar, distribuir, mostrar públicamente y crear obras derivadas de dicho contenido en cualquier medio y para cualquier propósito, incluyendo fines comerciales, promocionales o educativos.</p>
+                <p>Esta licencia no implica que el usuario pierda la propiedad de su contenido, pero sí concede al administrador de la plataforma amplios derechos de uso sobre el mismo.</p>
+
+                <h3>4. Uso de Datos Personales</h3>
+                <p>La plataforma recopila y almacena información proporcionada por el usuario durante el registro (nombre, correo electrónico). Esta información puede ser utilizada para:</p>
+                <ul>
+                    <li>Gestionar la cuenta y la autenticación del usuario.</li>
+                    <li>Comunicaciones relacionadas con el servicio.</li>
+                    <li>Mejorar la experiencia y funcionalidad de la plataforma.</li>
+                </ul>
+
+                <h3>5. Prohibiciones</h3>
+                <p>El usuario se compromete a NO subir contenido que:</p>
+                <ul>
+                    <li>Infrinja derechos de autor, marcas registradas u otra propiedad intelectual de terceros.</li>
+                    <li>Sea ilegal, difamatorio, amenazante, abusivo u ofensivo.</li>
+                    <li>Contenga virus, malware o cualquier código de naturaleza destructiva.</li>
+                    <li>Contenga material sensible de menores de edad sin el consentimiento adecuado.</li>
+                </ul>
+
+                <h3>6. Eliminación de Contenido</h3>
+                <p>MediaShare se reserva el derecho de eliminar cualquier contenido que viole estos términos, sin previo aviso. El usuario también puede solicitar la eliminación de su propio contenido.</p>
+
+                <h3>7. Limitación de Responsabilidad</h3>
+                <p>MediaShare no será responsable de daños directos, indirectos, incidentales o consecuentes resultantes del uso de la plataforma o del contenido alojado en la misma.</p>
+
+                <h3>8. Modificaciones</h3>
+                <p>MediaShare se reserva el derecho de modificar estos términos en cualquier momento. Los cambios entrarán en vigor desde su publicación en la plataforma.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div id="privacy-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Política de Privacidad</h2>
+                <button class="modal-close" id="close-privacy">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>1. Información Recopilada</h3>
+                <p>Recopilamos la información que nos proporciona al registrarse: nombre completo, correo electrónico y contraseña. Además, se recopila información sobre el contenido que suba a la plataforma, incluyendo metadatos de ubicación si usted lo autoriza.</p>
+
+                <h3>2. Uso de la Información</h3>
+                <p>La información recopilada se utiliza para:</p>
+                <ul>
+                    <li>Proporcionar, operar y mejorar nuestros servicios.</li>
+                    <li>Gestionar su cuenta y autenticación.</li>
+                    <li>Mostrar contenido en la plataforma (mapas, galerías).</li>
+                    <li>Enviar comunicaciones relacionadas con el servicio.</li>
+                    <li>Cumplir con obligaciones legales.</li>
+                </ul>
+
+                <h3>3. Almacenamiento de Datos</h3>
+                <p>Los datos se almacenan localmente en su navegador (localStorage). No compartimos, vendemos ni transferimos su información personal a terceros, salvo que sea requerido por ley.</p>
+                <p>El contenido que sube (imágenes, videos, audio) también se almacena localmente y puede ser utilizado por los administradores de la plataforma conforme a los Términos y Condiciones.</p>
+
+                <h3>4. Seguridad</h3>
+                <p>Implementamos medidas de seguridad para proteger su información. Sin embargo, ningún método de transmisión o almacenamiento electrónico es 100% seguro. No podemos garantizar la seguridad absoluta de sus datos.</p>
+
+                <h3>5. Derechos del Usuario</h3>
+                <p>Usted tiene derecho a:</p>
+                <ul>
+                    <li>Acceder a sus datos personales almacenados.</li>
+                    <li>Solicitar la corrección de datos inexactos.</li>
+                    <li>Solicitar la eliminación de su cuenta y datos asociados.</li>
+                    <li>Retirar el consentimiento para el uso de su contenido.</li>
+                </ul>
+
+                <h3>6. Cookies y Tecnologías Similares</h3>
+                <p>Utilizamos localStorage para almacenar información de sesión y preferencias del usuario. Esto es esencial para el funcionamiento de la plataforma.</p>
+
+                <h3>7. Menores de Edad</h3>
+                <p>Esta plataforma no está dirigida a menores de 13 años. No recopilamos intencionalmente información de menores de edad.</p>
+
+                <h3>8. Cambios en esta Política</h3>
+                <p>Nos reservamos el derecho de actualizar esta política de privacidad en cualquier momento. Le recomendamos revisarla periódicamente.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

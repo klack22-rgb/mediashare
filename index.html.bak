@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaShare - Comparte tu ubicación y contenido</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login/Register Section -->
+    <div id="auth-section" class="section active">
+        <div class="auth-container">
+            <h1>MediaShare</h1>
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showTab('login')">Iniciar Sesión</button>
+                <button class="tab-btn" onclick="showTab('register')">Registrarse</button>
+            </div>
+            
+            <form id="login-form" class="auth-form active">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-primary">Entrar</button>
+            </form>
+            
+            <form id="register-form" class="auth-form">
+                <input type="text" id="register-name" placeholder="Nombre" required>
+                <input type="email" id="register-email" placeholder="Email" required>
+                <input type="password" id="register-password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-primary">Registrarse</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="app-section" class="section">
+        <nav class="navbar">
+            <h2>MediaShare</h2>
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="showView('map')">🗺️ Mapa</button>
+                <button class="nav-btn" onclick="showView('upload')">📤 Subir</button>
+                <button class="nav-btn" onclick="showView('media')">📁 Mis Archivos</button>
+                <button class="nav-btn logout" onclick="logout()">🚪 Salir</button>
+            </div>
+        </nav>
+
+        <!-- Map View -->
+        <div id="map-view" class="view active">
+            <div id="map"></div>
+            <div class="location-info">
+                <p>📍 <span id="location-text">Obteniendo tu ubicación...</span></p>
+                <button onclick="updateLocation()" class="btn-small">Actualizar Ubicación</button>
+            </div>
+        </div>
+
+        <!-- Upload View -->
+        <div id="upload-view" class="view">
+            <div class="upload-container">
+                <h2>Subir Contenido</h2>
+                <form id="upload-form">
+                    <input type="text" id="media-title" placeholder="Título" required>
+                    <textarea id="media-description" placeholder="Descripción (opcional)"></textarea>
+                    
+                    <div class="file-upload">
+                        <label for="media-file" class="file-label">
+                            📎 Seleccionar archivo
+                        </label>
+                        <input type="file" id="media-file" accept="image/*,video/*,audio/*" required>
+                        <p class="file-name" id="file-name">Ningún archivo seleccionado</p>
+                    </div>
+                    
+                    <div class="upload-options">
+                        <label>
+                            <input type="checkbox" id="share-location" checked>
+                            Incluir mi ubicación
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Subir</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Media View -->
+        <div id="media-view" class="view">
+            <h2>Mis Archivos</h2>
+            <div id="media-grid" class="media-grid"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

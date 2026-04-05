@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpiar datos</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        button {
+            padding: 1rem 2rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+        button:hover {
+            background: #dc2626;
+        }
+        #status {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Limpiar datos guardados</h2>
+        <p>Esto eliminará todos los usuarios y archivos guardados</p>
+        <button onclick="clearUsers()">Borrar solo usuarios</button>
+        <button onclick="clearAll()">Borrar todo</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        function clearUsers() {
+            localStorage.removeItem('mediaShareUsers');
+            localStorage.removeItem('mediaShareUser');
+            document.getElementById('status').textContent = '✅ Usuarios eliminados. Ya puedes cerrar esta pestaña.';
+            document.getElementById('status').style.color = '#10b981';
+        }
+
+        function clearAll() {
+            localStorage.clear();
+            document.getElementById('status').textContent = '✅ Todos los datos eliminados. Ya puedes cerrar esta pestaña.';
+            document.getElementById('status').style.color = '#10b981';
+        }
+    </script>
+</body>
+</html>
